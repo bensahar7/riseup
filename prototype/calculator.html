@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="he">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RiseUp — אפשר לקנות דירה?</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap');
+
+  /* ---- tokens sampled from the RiseUp home screen ---- */
+  :root{
+    --bg:#ffffff;--surface:#ffffff;--ink:#1a1a1a;--muted:#8a8f98;--line:#ededed;
+    --coral:#f2693f;--coral-tint:#fdeee8;
+    --green:#00c06d;--green-deep:#00a65e;--green-tint:#eaf8f1;--green-soft:#d9f3e6;
+    --gold:#ffcf0a;--magenta:#ea73eb;--banner:#dde9f7;
+    --pill-border:#e7e7e7;--card-shadow:0 6px 22px rgba(20,20,40,.06);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0}
+  html,body{background:#c9ccd4;font-family:'Heebo',-apple-system,system-ui,sans-serif}
+  body{min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:24px 0}
+
+  .device{width:393px;background:var(--bg);border-radius:44px;overflow:hidden;
+    box-shadow:0 30px 70px rgba(0,0,0,.35),0 0 0 11px #0c0c0e,0 0 0 13px #2a2a2e;position:relative;direction:rtl}
+  .notch{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:118px;height:34px;background:#000;border-radius:20px;z-index:20}
+  .screen{height:820px;display:flex;flex-direction:column}
+
+  /* status bar */
+  .status{display:flex;align-items:center;justify-content:space-between;padding:14px 28px 6px;direction:ltr;flex:none}
+  .status .time{font-weight:700;font-size:17px}
+  .status .right{display:flex;align-items:center;gap:6px}
+  .bars{display:flex;align-items:flex-end;gap:2px;height:12px}
+  .bars i{width:3px;background:#000;border-radius:1px}
+  .bars i:nth-child(1){height:5px}.bars i:nth-child(2){height:8px}.bars i:nth-child(3){height:11px}.bars i:nth-child(4){height:12px;background:#c4c4c4}
+  .batt{width:25px;height:13px;border:1.5px solid #000;border-radius:4px;position:relative;padding:1.5px}
+  .batt::after{content:"";position:absolute;right:-3.5px;top:3.5px;width:2px;height:5px;background:#000;border-radius:0 2px 2px 0}
+  .batt span{display:block;height:100%;width:55%;background:#000;border-radius:1.5px}
+
+  /* nav — outlined back chevron + logo with brand clover */
+  .nav{display:flex;align-items:center;gap:8px;padding:6px 16px 12px;border-bottom:1px solid var(--line);flex:none}
+  .nav .back{width:48px;height:48px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink);margin-inline-start:-12px}
+  .nav .title{font-size:18px;font-weight:700}
+  .nav .navicons{margin-inline-start:auto;display:flex;align-items:center;gap:18px;color:var(--ink)}
+  .nav .navicons svg{width:24px;height:24px;display:block}
+
+  .scroll{flex:1;overflow-y:auto;overflow-x:hidden;padding:20px 16px 16px}
+  .scroll::-webkit-scrollbar{display:none}
+
+  .lead{font-size:15px;color:#5b616a;font-weight:500;line-height:1.5;margin-bottom:20px;text-align:right}
+  .lead b{color:var(--ink);font-weight:800}
+
+  /* scenario toggle — pill segmented (full radius, matches home pills) */
+  .seg{display:flex;background:#f3f4f6;border-radius:999px;padding:5px;margin-bottom:20px;gap:4px}
+  .seg button{flex:1;min-height:48px;border:none;background:transparent;font-family:inherit;font-size:15px;font-weight:800;
+    color:var(--muted);border-radius:999px;cursor:pointer;transition:.18s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+  .seg button.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.1)}
+  .seg .cap{font-size:11px;font-weight:600;color:#aeb3ba}
+  .seg button.on .cap{color:var(--green-deep)}
+
+  /* result card — white surface, light-weight green hero (matches home) */
+  .result{position:relative;background:var(--surface);border-radius:20px;box-shadow:var(--card-shadow);padding:22px 20px 20px;margin-bottom:16px}
+  .result .q{font-size:18px;font-weight:700;color:var(--ink);text-align:right;line-height:1.3;margin-bottom:6px}
+  .hero{display:flex;align-items:baseline;justify-content:center;gap:10px;direction:rtl;padding:8px 0 14px}
+  .hero .shek{color:var(--green);font-size:34px;font-weight:300}
+  .hero .num{color:var(--green);font-size:52px;font-weight:300;letter-spacing:-1px;direction:ltr;line-height:1}
+  .paypill{display:flex;align-items:center;gap:8px;border:1px solid var(--pill-border);background:#fff;border-radius:999px;
+    padding:10px 16px;width:max-content;margin:0 auto;font-size:15px;font-weight:700;color:var(--ink)}
+  .paypill b{color:var(--green-deep)}
+  .ratio{text-align:center;font-size:12.5px;font-weight:600;color:var(--muted);margin-top:10px}
+
+  /* affordability bar — rounded full track + threshold tick (echoes home progress bar) */
+  .affbar{position:relative;height:11px;margin:22px 2px 28px}
+  .afftrack{position:absolute;inset:0;background:#f1f1f1;border-radius:999px}
+  .afffill{position:absolute;top:0;bottom:0;right:0;width:0;border-radius:999px;background:var(--green);transition:width .3s,background .3s}
+  /* threshold tick: darker gold so it reads on the light track; label sits BELOW the bar */
+  .affmark{position:absolute;top:-3px;bottom:-3px;width:2.5px;background:#c79a00;border-radius:2px;right:70%}
+  .affmark::after{content:"גבול בטוח · 35%";position:absolute;top:15px;right:50%;transform:translateX(50%);white-space:nowrap;font-size:10px;font-weight:700;color:#6b7078}
+
+  .rdiv{height:1px;background:var(--line);margin:16px 0}
+  .stats{display:flex;justify-content:space-between}
+  .stat{text-align:right}
+  .stat.l{text-align:left}
+  .stat .sl{font-size:12.5px;font-weight:600;color:var(--muted)}
+  .stat .sv{font-size:21px;font-weight:800;color:var(--ink);margin-top:2px;direction:rtl}
+  .assum{font-size:11.5px;font-weight:500;color:var(--muted);text-align:center;margin-top:16px;line-height:1.4}
+
+  /* equity slider — set how much extra capital you actually have */
+  .eqctl{margin-top:18px}
+  .eqctl .eqhead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px}
+  .eqctl .eqlbl{font-size:13.5px;font-weight:700;color:var(--ink)}
+  .eqctl .eqval{font-size:16px;font-weight:800;color:var(--green-deep);direction:rtl}
+  .eqctl input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:7px;border-radius:999px;
+    background:#eee;outline:none;direction:rtl;cursor:pointer}
+  .eqctl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:24px;height:24px;
+    border-radius:50%;background:#fff;border:2px solid var(--green);box-shadow:0 2px 7px rgba(0,0,0,.22)}
+  .eqctl input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;
+    border:2px solid var(--green);box-shadow:0 2px 7px rgba(0,0,0,.22)}
+  .eqhint{font-size:11.5px;color:var(--muted);font-weight:500;margin-top:8px;line-height:1.4;text-align:right}
+
+  /* scalloped green sticker (the home-screen badge motif) */
+  .stamp{position:absolute;top:-13px;left:-9px;width:58px;height:58px;transform:rotate(-12deg);filter:drop-shadow(0 4px 8px rgba(0,0,0,.14));z-index:3}
+  .stamp svg.sc{width:100%;height:100%;display:block}
+  .stamp .gl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff}
+  .stamp .gl svg{width:26px;height:26px}
+
+  /* warning — soft coral (per tokens) */
+  .warn{display:none;align-items:flex-start;gap:9px;background:var(--coral-tint);border-radius:14px;
+    padding:12px 14px;margin-bottom:16px;color:var(--coral);font-size:13.5px;font-weight:700;line-height:1.45}
+  .warn.show{display:flex}
+  .warn svg{flex:none;margin-top:1px}
+
+  /* sources list */
+  .seclabel{font-size:18px;font-weight:800;margin:6px 2px 4px;text-align:right}
+  .secsub{font-size:13.5px;color:var(--muted);font-weight:500;margin:0 2px 14px;text-align:right;line-height:1.4}
+  .item{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;box-shadow:var(--card-shadow);
+    padding:12px 14px;margin-bottom:10px;min-height:48px;cursor:pointer;transition:.15s}
+  .item.on{background:var(--green-tint);box-shadow:0 6px 18px rgba(0,192,109,.1)}
+  .iconc{width:40px;height:40px;border-radius:12px;background:#f4f5f7;color:#4b5159;flex:none;display:flex;align-items:center;justify-content:center;transition:.15s}
+  .item.on .iconc{background:var(--green-soft);color:var(--green-deep)}
+  .iconc svg{width:22px;height:22px}
+  .item .meta{flex:1;text-align:right}
+  .item .ml{font-size:15px;font-weight:700;color:var(--ink);line-height:1.2}
+  .item .ms{font-size:12px;font-weight:500;color:var(--muted);margin-top:1px}
+  .item .amt{font-size:16px;font-weight:800;color:var(--ink);direction:rtl;white-space:nowrap;display:flex;flex-direction:column;align-items:flex-end}
+  .item.off .amt{color:var(--muted)}
+  .item .hint{font-size:10.5px;font-weight:700;color:var(--green-deep);margin-top:1px}
+  .item.on .hint{visibility:hidden}
+  .check{width:26px;height:26px;border-radius:50%;border:2px solid #d4d7db;flex:none;display:flex;align-items:center;justify-content:center;transition:.15s}
+  .item.on .check{background:var(--green);border-color:var(--green)}
+  .check svg{opacity:0;color:#fff;transition:.15s}
+  .item.on .check svg{opacity:1}
+
+  /* sticky CTA */
+  .ctabar{flex:none;border-top:1px solid var(--line);background:#fff;padding:14px 16px 18px}
+  .cta{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:52px;background:var(--green);color:#fff;
+    border:none;border-radius:16px;font-family:inherit;font-size:17px;font-weight:800;cursor:pointer;
+    text-decoration:none;box-shadow:0 6px 16px rgba(0,192,109,.3)}
+  .cta:active{transform:translateY(1px)}
+  .disc{font-size:11px;color:var(--muted);font-weight:500;text-align:center;margin-top:9px;line-height:1.4}
+
+  @media (max-width:430px){
+    body{padding:0}
+    .device{width:100%;min-height:100vh;border-radius:0;box-shadow:none}
+    .screen{height:100vh}
+  }
+</style>
+</head>
+<body>
+<div class="device">
+  <div class="notch"></div>
+  <div class="screen">
+
+    <!-- status bar -->
+    <div class="status">
+      <div class="time">20:48</div>
+      <div class="right">
+        <div class="bars"><i></i><i></i><i></i><i></i></div>
+        <svg width="18" height="14" viewBox="0 0 24 18" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round">
+          <path d="M2 6.5a15 15 0 0 1 20 0"/><path d="M5.5 10a10 10 0 0 1 13 0"/><path d="M9 13.3a5 5 0 0 1 6 0"/><circle cx="12" cy="16" r="1.1" fill="#000" stroke="none"/>
+        </svg>
+        <div class="batt"><span></span></div>
+      </div>
+    </div>
+
+    <!-- nav -->
+    <div class="nav">
+      <div class="back" onclick="location.href='index.html'">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 5 16 12 9 19"/></svg>
+      </div>
+      <div class="title">אפשר לקנות דירה?</div>
+      <div class="navicons">
+        <!-- message: square speech bubble -->
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+        <!-- sparkle: clean 4-point -->
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 4.5c.7 4.4 1.9 5.6 6.3 6.3-4.4.7-5.6 1.9-6.3 6.3-.7-4.4-1.9-5.6-6.3-6.3 4.4-.7 5.6-1.9 6.3-6.3z"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="scroll">
+
+      <!-- scenario toggle -->
+      <div class="seg" id="seg">
+        <button data-s="careful" class="on">זהיר<span class="cap">עם כרית ביטחון</span></button>
+        <button data-s="max">מקסימלי<span class="cap">מיצוי מלא</span></button>
+      </div>
+
+      <!-- result card -->
+      <div class="result">
+        <div class="q"> מחיר הדירה שניתן להרשות לעצמך</div>
+        <div class="hero"><span class="shek">₪</span><span class="num" id="price">0</span></div>
+        <div class="paypill">החזר חודשי של <b id="pay">₪0</b></div>
+        <div class="ratio" id="ratio">—</div>
+        <div class="affbar"><div class="afftrack"></div><div class="afffill" id="afffill"></div><div class="affmark"></div></div>
+        <div class="rdiv"></div>
+        <div class="stats">
+          <div class="stat"><div class="sl">גובה המשכנתא</div><div class="sv" id="loan">₪0</div></div>
+          <div class="stat l"><div class="sl">ההון העצמי שלך</div><div class="sv" id="equity">₪0</div></div>
+        </div>
+        <div class="eqctl">
+          <div class="eqhead">
+            <span class="eqlbl">כמה הון עצמי יש לך?</span>
+            <span class="eqval" id="eqval">₪0</span>
+          </div>
+          <input type="range" id="eq" min="0" max="1200000" step="25000" value="0">
+          <div class="eqhint">יש לך חיסכון נוסף?.</div>
+        </div>
+        <div class="assum" id="assum"></div>
+      </div>
+
+      <!-- over-leverage warning -->
+      <div class="warn" id="warn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+        <span>ההחזר עובר 35% מההכנסה — קצת על הצד הגבוה. שווה לדבר עם יועץ לפני .</span>
+      </div>
+
+      <!-- sources -->
+      <div class="seclabel">מאיפה מגיע ההחזר?</div>
+      <div class="secsub">כל סעיף - מגדיל את מחיר הדירה. .</div>
+      <div id="items"></div>
+
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // ⚠️ PROTOTYPE ONLY — mock persona values + a simplified affordability formula for the
+  // walkthrough. This is NOT real mortgage math; a RiseUp advisor confirms actual figures.
+  const NET_INCOME = 24000;   // mock: net monthly household income
+  const THRESHOLD  = 0.35;    // payment/income ratio where we flag "too high"
+  const BAR_MAX    = 0.50;    // affordability bar is full at 50% of income
+  const SCEN = {
+    careful: { rate:0.054, years:25, ltv:0.70 },
+    max:     { rate:0.049, years:30, ltv:0.75 }
+  };
+  let scenario = 'careful';
+
+  // outlined line-icons in the RiseUp icon language (replaces emoji)
+  const ICONS = {
+    rent:      '<path d="M3 11.2 12 4l9 7.2"/><path d="M5.2 10v9.2h13.6V10"/><path d="M9.8 19.2v-5.4h4.4v5.4"/>',
+    surplus:   '<path d="M3 16.5l5-5 4 3 6.5-7.5"/><path d="M16 6.5h5v5"/>',
+    dining:    '<path d="M6 3v6.5a2.2 2.2 0 0 0 4.4 0V3"/><path d="M8.2 9.5V21"/><path d="M16.5 3c-1.4 0-2.5 1.7-2.5 4.4s1.1 4.2 2.5 4.2"/><path d="M16.5 3v18"/>',
+    shopping:  '<path d="M6.3 8h11.4l-1 11.4a1.6 1.6 0 0 1-1.6 1.4H8.9a1.6 1.6 0 0 1-1.6-1.4L6.3 8z"/><path d="M9 8V6.3a3 3 0 0 1 6 0V8"/>',
+    transport: '<path d="M5 14.8l1.4-5.1A2.2 2.2 0 0 1 8.5 8h7a2.2 2.2 0 0 1 2.1 1.7l1.4 5.1"/><path d="M4.2 14.8h15.6v3.6H4.2z"/><circle cx="7.6" cy="18.4" r="1.4"/><circle cx="16.4" cy="18.4" r="1.4"/>',
+    subs:      '<rect x="7" y="3" width="10" height="18" rx="2.6"/><line x1="11" y1="18" x2="13" y2="18"/>'
+  };
+  const iconSvg = id => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[id]||''}</svg>`;
+
+  const items = [
+    { id:'rent',      label:'שכר הדירה שאתם משלמים היום', sub:'במקום שכירות — משכנתא', amount:5200, on:true },
+    { id:'surplus',   label:'התזרים החופשי שלכם',        sub:'מה שנשאר לכם בסוף החודש', amount:1432, on:true },
+    { id:'dining',    label:'אוכל בחוץ ומסעדות',          sub:'', amount:1150, on:false },
+    { id:'shopping',  label:'קניות ופנאי',               sub:'', amount:900,  on:false },
+    { id:'transport', label:'תחבורה',                    sub:'', amount:600,  on:false },
+    { id:'subs',      label:'מנויים דיגיטליים',           sub:'', amount:320,  on:false }
+  ];
+
+  const fmt   = n => '₪ ' + Math.round(n).toLocaleString('he-IL'); // space between ₪ and digits
+  const round = (n,to) => Math.round(n/to)*to;
+  const check = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+
+  function renderItems(){
+    const box = document.getElementById('items');
+    box.innerHTML = items.map(i => `
+      <div class="item ${i.on?'on':'off'}" data-id="${i.id}">
+        <div class="check">${check}</div>
+        <span class="iconc">${iconSvg(i.id)}</span>
+        <div class="meta">
+          <div class="ml">${i.label}</div>
+          ${i.sub?`<div class="ms">${i.sub}</div>`:''}
+        </div>
+        <div class="amt">${fmt(i.amount)}<span class="hint">+ מגדיל דירה</span></div>
+      </div>`).join('');
+    box.querySelectorAll('.item').forEach(el=>{
+      el.addEventListener('click',()=>{
+        const it = items.find(x=>x.id===el.dataset.id);
+        it.on = !it.on;
+        renderItems(); compute();
+      });
+    });
+  }
+
+  function compute(){
+    const s = SCEN[scenario];
+    const P = items.filter(i=>i.on).reduce((a,i)=>a+i.amount,0);
+    const r = s.rate/12, n = s.years*12;
+    const factor = (1 - Math.pow(1+r,-n)) / r;
+    const L = P * factor;                 // loan the monthly payment can service
+    const extra = +document.getElementById('eq').value;  // extra cash above the required minimum
+    const V = L / s.ltv + extra;          // bigger down payment -> bigger apartment, same payment
+    const equity = V - L;                 // required minimum equity + your extra
+    const ratio = P / NET_INCOME;
+
+    document.getElementById('price').textContent  = round(V,1000).toLocaleString('he-IL');
+    document.getElementById('pay').textContent    = fmt(round(P,10));
+    document.getElementById('loan').textContent   = fmt(round(L,1000));
+    document.getElementById('equity').textContent = fmt(round(equity,1000));
+    document.getElementById('eqval').textContent  = fmt(round(equity,1000));  // mirrors total equity
+    document.getElementById('ratio').textContent  = `החזר זה כ-${Math.round(ratio*100)}% מההכנסה החודשית (₪ ${NET_INCOME.toLocaleString('he-IL')})`;
+    document.getElementById('assum').textContent  = `לפי ריבית ${(s.rate*100).toFixed(1)}% · ל-${s.years} שנים · מימון עד ${Math.round(s.ltv*100)}%`;
+
+    // green fill for the equity slider (RTL: fills from the right)
+    const eq = document.getElementById('eq');
+    const pct = (extra - eq.min) / (eq.max - eq.min) * 100;
+    eq.style.background = `linear-gradient(to left, var(--green) ${pct}%, #eee ${pct}%)`;
+
+    // affordability bar: full at BAR_MAX of income; tick marks THRESHOLD; bar flips green→coral past it
+    const over = ratio > THRESHOLD;
+    const fill = document.getElementById('afffill');
+    fill.style.width = Math.min(ratio/BAR_MAX, 1) * 100 + '%';
+    fill.style.background = over ? 'var(--coral)' : 'var(--green)';
+    document.getElementById('warn').classList.toggle('show', over);
+  }
+
+  document.getElementById('eq').addEventListener('input', compute);
+
+  document.getElementById('seg').querySelectorAll('button').forEach(b=>{
+    b.addEventListener('click',()=>{
+      scenario = b.dataset.s;
+      document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on', x===b));
+      compute();
+    });
+  });
+
+  renderItems();
+  compute();
+</script>
+</body>
+</html>

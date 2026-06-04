@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="he">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RiseUp — בית</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap');
+
+  :root{
+    --bg:#ffffff;
+    --ink:#1c1c1e;
+    --muted:#8e939b;
+    --line:#ededed;
+    --coral:#ff673e;
+    --gold:#fbcc09;
+    --gold-text:#f9c400;
+    --green:#00c06d;
+    --badge:#f4521d;
+    --magenta:#eb73ef;
+    --banner:#dde9f7;
+    --indigo:#5e7aff;
+    --pill-border:#e6e6e6;
+    --card-shadow:0 6px 22px rgba(20,20,40,.06);
+  }
+
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:#c9ccd4;font-family:'Heebo',-apple-system,system-ui,sans-serif}
+  body{min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:24px 0}
+
+  /* ---------- device frame ---------- */
+  .device{
+    width:393px;background:var(--bg);border-radius:44px;overflow:hidden;
+    box-shadow:0 30px 70px rgba(0,0,0,.35), 0 0 0 11px #0c0c0e, 0 0 0 13px #2a2a2e;
+    position:relative;direction:rtl;
+  }
+  .screen{height:820px;overflow-y:auto;overflow-x:hidden}
+  .screen::-webkit-scrollbar{display:none}
+
+  /* ---------- status bar ---------- */
+  .status{display:flex;align-items:center;justify-content:space-between;padding:14px 28px 6px;direction:ltr}
+  .status .time{font-weight:700;font-size:17px;letter-spacing:.2px;display:flex;align-items:center;gap:6px}
+  .notch{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:118px;height:34px;background:#000;border-radius:20px}
+  .status .right{display:flex;align-items:center;gap:7px}
+  .status .net{font-weight:700;font-size:15px;letter-spacing:.3px}
+  .bars{display:flex;align-items:flex-end;gap:2px;height:12px}
+  .bars i{width:3px;background:#000;border-radius:1px}
+  .bars i:nth-child(1){height:5px}.bars i:nth-child(2){height:8px}
+  .bars i:nth-child(3){height:11px;background:#000}.bars i:nth-child(4){height:12px;background:#c4c4c4}
+  .batt{width:25px;height:13px;border:1.5px solid #000;border-radius:4px;position:relative;padding:1.5px}
+  .batt::after{content:"";position:absolute;right:-3.5px;top:3.5px;width:2px;height:5px;background:#000;border-radius:0 2px 2px 0}
+  .batt span{display:block;height:100%;width:55%;background:#000;border-radius:1.5px}
+
+  /* ---------- top app bar ---------- */
+  .appbar{display:flex;align-items:center;justify-content:space-between;padding:14px 22px 14px;border-bottom:1px solid var(--line);direction:ltr}
+  .appbar .grp{display:flex;align-items:center;gap:20px}
+  .ic{width:25px;height:25px;color:var(--ink);display:block}
+
+  /* ---------- date selector ---------- */
+  .dates{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid var(--line);direction:ltr}
+  .dates .chev{color:var(--ink)}
+  .date-mid{display:flex;align-items:center;gap:10px;font-size:16px;direction:rtl}
+  .date-mid .mo{font-weight:800;color:var(--ink)}
+  .date-mid .rng{color:var(--muted);font-weight:500;direction:ltr}
+  .caret{color:var(--ink)}
+
+  /* ---------- buy-a-home insight card (gated to positive cash flow) ---------- */
+  .promo{margin:22px 18px 0;background:#fff;border-radius:18px;box-shadow:var(--card-shadow);overflow:hidden;position:relative}
+  .promo .illus{position:relative;height:104px;background:var(--banner)}
+  .promo .illus .scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .promo .close{position:absolute;top:10px;left:10px;width:26px;height:26px;border-radius:50%;background:#fff;
+    display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.14);color:#5b616a;font-size:17px;line-height:1;z-index:2;cursor:pointer}
+  .promo .pbody{padding:16px 20px 18px;text-align:center}
+  .promo .ptitle{font-size:18px;font-weight:800;color:var(--ink)}
+  .promo .ptext{font-size:14px;font-weight:500;color:#7b818a;line-height:1.45;margin:8px 0 16px}
+  .promo .pcta{display:block;width:100%;background:var(--indigo);color:#fff;border:none;border-radius:13px;
+    padding:14px;font-family:inherit;font-size:16px;font-weight:800;cursor:pointer;text-decoration:none;text-align:center}
+  .promo .pcta:active{transform:translateY(1px)}
+
+  /* ---------- cards ---------- */
+  .card{margin:22px 18px 0;background:#fff;border-radius:20px;box-shadow:var(--card-shadow);border:1px solid #f3f3f3;overflow:hidden}
+  .card-head{display:flex;align-items:center;justify-content:space-between;padding:18px 18px 0}
+  .kebab{color:#2b2f36}
+  .greet{color:#9aa0a8;font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+  .card-pad{padding:0 18px 20px}
+
+  .qtitle{font-size:21px;font-weight:800;color:var(--ink);margin:6px 0 2px;text-align:right;line-height:1.25}
+
+  .hero{display:flex;align-items:baseline;justify-content:center;gap:14px;direction:rtl;padding:14px 0 20px}
+  .hero .shek{color:var(--green);font-size:46px;font-weight:300}
+  .hero .num{color:var(--green);font-size:64px;font-weight:300;letter-spacing:0;direction:ltr}
+
+  .pill{display:flex;align-items:center;gap:8px;border:1px solid var(--pill-border);background:#fff;border-radius:999px;
+    padding:9px 16px;font-size:15px;font-weight:600;color:var(--ink);width:max-content;margin:0 0 4px auto;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+  .pill .chev{color:#6b7078}
+
+  .card-divider{height:1px;background:var(--line);margin:4px 0 0}
+  .alert{padding:18px 18px 20px;text-align:right}
+  .alert .a1{color:var(--coral);font-weight:800;font-size:17px}
+  .alert .a2{color:var(--ink);font-weight:500;font-size:16px;margin-top:4px}
+
+  /* ---------- card 2 ---------- */
+  .c2title{font-size:23px;font-weight:800;color:var(--ink);text-align:right;margin:4px 0 0}
+  .statrow{display:flex;justify-content:space-between;align-items:flex-start;padding:18px 4px 0}
+  .stat{display:flex;flex-direction:column;gap:3px}
+  .stat.left{text-align:right}
+  .stat .lbl{color:var(--muted);font-size:13px;font-weight:500}
+  .val{font-size:24px;font-weight:800;direction:rtl;display:flex;align-items:baseline;gap:5px}
+  .val .frac{font-size:15px;font-weight:700}
+  .val.gold{color:var(--gold-text)}
+  .val.dark{color:var(--ink)}
+
+  .barwrap{position:relative;margin:16px 2px 0;height:18px}
+  .track{position:absolute;inset:0;border-radius:999px;background:#f1f1f1}
+  .fill{position:absolute;top:0;bottom:0;right:0;width:97%;border-radius:999px;background:var(--gold)}
+
+  .c2foot{display:flex;justify-content:flex-start;padding:22px 4px 18px}
+  .c2foot .wk{font-size:17px;font-weight:800;color:var(--ink)}
+
+  /* ---------- green scalloped badge ---------- */
+  .stamp{position:absolute;left:14px;bottom:34px;width:118px;height:118px;z-index:5;filter:drop-shadow(0 4px 8px rgba(0,0,0,.12))}
+  .stamp svg{width:100%;height:100%;display:block}
+  .stamp .label{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    transform:rotate(-18deg);color:#fff;font-weight:800;line-height:1.18;text-align:center;pointer-events:none}
+  .stamp .label .l1{font-size:13.5px}
+  .stamp .label .l2{font-size:13.5px}
+  .stamp .label .arr{font-size:16px;margin-top:1px}
+  .stamp .count{position:absolute;top:6px;right:10px;width:26px;height:26px;border-radius:50%;background:var(--badge);
+    color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+</style>
+</head>
+<body>
+<div class="device">
+  <div class="notch"></div>
+  <div class="screen">
+
+    <!-- status bar -->
+    <div class="status">
+      <div class="time">9:27</div>
+      <div class="right">
+        <div class="bars"><i></i><i></i><i></i><i></i></div>
+        <span class="net">5G</span>
+        <div class="batt"><span></span></div>
+      </div>
+    </div>
+
+    <!-- app bar -->
+    <div class="appbar">
+      <div class="grp">
+        <!-- message: square speech bubble -->
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+        <!-- sparkle: clean 4-point -->
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 4.5c.7 4.4 1.9 5.6 6.3 6.3-4.4.7-5.6 1.9-6.3 6.3-.7-4.4-1.9-5.6-6.3-6.3 4.4-.7 5.6-1.9 6.3-6.3z"/>
+        </svg>
+      </div>
+      <div class="grp">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/>
+        </svg>
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 5h18l-7 8v5l-4 2v-7z"/>
+        </svg>
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- date selector -->
+    <div class="dates">
+      <svg class="chev ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 5 8 12 15 19"/></svg>
+      <div class="date-mid">
+        <span class="mo">מאי 2026</span>
+        <span class="rng">(9.6 עד 10.5)</span>
+        <svg class="caret" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 16 18 9"/></svg>
+      </div>
+      <svg class="chev ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 5 16 12 9 19"/></svg>
+    </div>
+
+    <!-- buy-a-home insight card (only shown when cash flow is positive) -->
+    <div class="promo" id="buyHomePromo">
+      <div class="illus">
+        <div class="close">×</div>
+        <svg class="scene" viewBox="0 0 360 104" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+          <!-- blob backdrop -->
+          <ellipse cx="180" cy="78" rx="128" ry="26" fill="#9bcafe" opacity="0.5"/>
+          <circle cx="180" cy="54" r="42" fill="#9bcafe" opacity="0.4"/>
+          <!-- house -->
+          <rect x="150" y="50" width="60" height="38" rx="3" fill="#5e7aff"/>
+          <polygon points="145,52 180,25 215,52" fill="#132ca2"/>
+          <rect x="159" y="60" width="14" height="14" rx="2" fill="#e7eeff"/>
+          <rect x="186" y="60" width="15" height="28" rx="2" fill="#e7eeff"/>
+          <!-- sprout -->
+          <rect x="232" y="76" width="22" height="12" rx="3" fill="#132ca2"/>
+          <rect x="241.5" y="62" width="3" height="16" fill="#132ca2"/>
+          <path d="M243 70 C243 60 239 55 232 53 C239 53 244 58 244 64 Z" fill="#5e7aff"/>
+          <path d="M243 70 C243 60 247 55 254 53 C247 53 242 58 242 64 Z" fill="#5e7aff"/>
+        </svg>
+      </div>
+      <div class="pbody">
+        <div class="ptitle">רוצה לקנות דירה</div>
+        <div class="ptext">ראינו שהתזרים שלך בחודשים האחרונים חיובי, רוצה לבדוק אם אתה יכול לקנות דירה?</div>
+        <a class="pcta" href="calculator.html">כן, תראו לי</a>
+      </div>
+    </div>
+
+    <!-- card 1 -->
+    <div class="card">
+      <div class="card-head">
+        <div class="greet">היי ירון</div>
+        <svg class="kebab ic" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg>
+      </div>
+      <div class="card-pad">
+        <div class="qtitle">איך צפוי להסתיים התזרים של מאי?</div>
+        <div class="hero">
+          <span class="shek">₪</span>
+          <span class="num">+5,830</span>
+        </div>
+        <div class="pill">
+          <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 5 8 12 15 19"/></svg>
+          <span>ומה מצב העו״ש?</span>
+        </div>
+      </div>
+      <div class="card-divider"></div>
+      <div class="alert">
+        <div class="a1">נשארו 0 הוצאות משתנות</div>
+        <div class="a2">להוציא עד סוף מאי</div>
+      </div>
+    </div>
+
+    <!-- card 2 -->
+    <div class="card" style="position:relative;margin-bottom:30px">
+      <div class="card-head">
+        <div class="c2title">הוצאות משתנות</div>
+        <svg class="kebab ic" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg>
+      </div>
+      <div class="card-pad">
+        <div class="statrow">
+          <div class="stat left">
+            <span class="lbl">מומלץ להוציא עד</span>
+            <span class="val dark"><span>₪</span><span>0<span class="frac">.0</span></span></span>
+          </div>
+          <div class="stat">
+            <span class="lbl">יצא</span>
+            <span class="val gold"><span>₪</span><span>5,273<span class="frac">.4</span></span></span>
+          </div>
+        </div>
+        <div class="barwrap">
+          <div class="track"></div>
+          <div class="fill"></div>
+        </div>
+        <div class="c2foot"><span class="wk">פירוט שבועי</span></div>
+      </div>
+
+      <!-- scalloped stamp -->
+      <div class="stamp">
+        <svg viewBox="0 0 120 120">
+          <path fill="var(--green)" d="M 60.0 2.0 Q 60.0 2.0 67.0 7.0 Q 74.1 12.0 82.7 11.6 Q 91.4 11.2 94.6 19.2 Q 97.8 27.3 105.3 31.6 Q 112.8 35.9 111.1 44.4 Q 109.5 52.9 113.5 60.6 Q 117.4 68.3 111.4 74.5 Q 105.5 80.8 104.7 89.4 Q 103.8 98.0 95.4 100.0 Q 87.0 102.1 81.7 108.9 Q 76.3 115.7 68.2 112.8 Q 60.0 110.0 51.8 112.8 Q 43.7 115.7 38.3 108.9 Q 33.0 102.1 24.6 100.0 Q 16.2 98.0 15.3 89.4 Q 14.5 80.8 8.6 74.5 Q 2.6 68.3 6.5 60.6 Q 10.5 52.9 8.9 44.4 Q 7.2 35.9 14.7 31.6 Q 22.2 27.3 25.4 19.2 Q 28.6 11.2 37.3 11.6 Q 45.9 12.0 53.0 7.0 Z"/>
+        </svg>
+        <div class="label">
+          <span class="l1">לרייזאפ</span>
+          <span class="l2">היומי שלי</span>
+          <span class="arr">←</span>
+        </div>
+        <div class="count">8</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // Gate: the "buy a home" card only appears when cash flow is positive.
+  (function () {
+    var numEl = document.querySelector('.hero .num');
+    var cashFlow = parseFloat((numEl.textContent || '').replace(/[^0-9.\-]/g, '')) || 0;
+    var promo = document.getElementById('buyHomePromo');
+    if (promo) promo.style.display = cashFlow > 0 ? 'block' : 'none';
+  })();
+</script>
+</body>
+</html>
